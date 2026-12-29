@@ -324,6 +324,17 @@ void Manager::restore()
                     continue;
                 }
 
+                // Do not create an entry for a zero byte dump file
+                std::error_code ec;
+                if (std::filesystem::is_regular_file(file.path(), ec) &&
+                    std::filesystem::file_size(file.path(), ec) == 0 && !ec)
+                {
+                    lg2::error("Skipping dump entry with zero byte file: "
+                               "{PATH}",
+                               "PATH", file.path());
+                    continue;
+                }
+
                 // Entry Object path.
                 auto objPath = std::filesystem::path(baseEntryPath) / idStr;
                 auto entry = Entry::deserializeEntry(
